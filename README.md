@@ -1,46 +1,82 @@
-# Getting Started with Create React App
+# Smart Urban Ecosystem Planner
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React application for urban planners to visualize and plan tree planting in urban environments. This tool helps users understand the environmental impact of urban forestry decisions.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Interactive Map**: Visualize urban areas with heat map and planting zones (requires valid Mapbox token)
+- **Control Panel**: Input parameters like number of trees, budget, and timeline
+- **Environmental Outcomes**: View calculated environmental impacts including CO₂ reduction, temperature impact, air quality improvement, and energy savings
 
-### `npm start`
+## Technologies Used
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- React with TypeScript
+- Material UI for components and styling
+- Mapbox GL JS for interactive mapping
+- React Hooks for state management
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Getting Started
 
-### `npm test`
+### Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js and npm installed
+- A Mapbox access token (for full map functionality)
 
-### `npm run build`
+### Installation
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. Clone the repository
+```
+git clone https://github.com/yourusername/smart-urban-ecosystem-planner.git
+cd smart-urban-ecosystem-planner
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+2. Install dependencies
+```
+npm install
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+3. Add your Mapbox token
+Open `src/components/Map.tsx` and replace the placeholder token:
+```javascript
+mapboxgl.accessToken = 'your-mapbox-token-here';
+```
 
-### `npm run eject`
+4. Start the development server
+```
+npm start
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+5. Open [http://localhost:3000](http://localhost:3000) to view the application in your browser
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Usage
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+1. Use the control panel to input the number of trees, budget, and timeline for your urban forestry project
+2. Toggle map layers to view heat map and planting zones
+3. View the calculated environmental outcomes based on your inputs
+4. Adjust inputs to see how different scenarios affect environmental outcomes
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Project Structure
 
-## Learn More
+- `src/components/` - React components
+  - `Map.tsx` - Interactive map component using Mapbox GL JS
+  - `ControlPanel.tsx` - User input controls
+  - `EnvironmentalOutcomes.tsx` - Display of calculated environmental impacts
+- `src/types/` - TypeScript type definitions
+- `src/data/` - Mock data and calculations
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Future Enhancements
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Integration with real environmental data APIs
+- User authentication and project saving
+- More detailed environmental analysis
+- Custom planting zone creation
+- Species recommendation based on location and environmental factors
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Acknowledgments
+
+- Based on the Smart Urban Ecosystem Planner project proposal
+- Uses mock data for demonstration purposes
