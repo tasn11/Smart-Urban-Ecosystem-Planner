@@ -3,6 +3,7 @@ import { CssBaseline, ThemeProvider, createTheme, Box } from '@mui/material';
 import Map from './components/Map';
 import ControlPanel from './components/ControlPanel';
 import EnvironmentalOutcomes from './components/EnvironmentalOutcomes';
+import Navbar from './components/Navbar';
 import { TreeData } from './types';
 import { calculateEnvironmentalOutcomes } from './data/mockData';
 
@@ -57,6 +58,7 @@ const App: React.FC = () => {
           width: '100vw',
           position: 'relative',
           overflow: 'hidden',
+          paddingTop: '64px', // Add padding to account for the navbar height
         }}
       >
         {/* Map Component - Takes up the entire page */}
@@ -65,7 +67,10 @@ const App: React.FC = () => {
           showPlantingZones={showPlantingZones}
         />
 
-        {/* Control Panel - Overlaid on top left */}
+        {/* Navbar - At the top of the page */}
+        <Navbar />
+
+        {/* Control Panel - Moved to top right */}
         <ControlPanel
           treeData={treeData}
           onTreeDataChange={handleTreeDataChange}

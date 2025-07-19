@@ -12,7 +12,6 @@ import {
   InputAdornment,
   Stack
 } from '@mui/material';
-import Logo from './Logo';
 import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
@@ -62,11 +61,13 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
       elevation={3}
       sx={{
         position: 'absolute',
-        top: 20,
-        left: 20,
+        top: 74, // Adjusted position to account for navbar
+        right: 20, // Moved to the right side
         width: 320,
         borderRadius: 2,
-        overflow: 'hidden'
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column'
       }}
     >
       {/* Header */}
@@ -99,8 +100,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
         <Box 
           sx={{ 
             p: 2,
-            maxHeight: 'calc(60vh - 64px)', // 60% of viewport height minus header height
-            overflowY: 'auto',
+            pb: 4, // Extra padding at the bottom
+            flexGrow: 1, // Take up all available space
+            overflowY: 'auto', // Enable vertical scrolling
             '&::-webkit-scrollbar': {
               width: '8px',
             },
@@ -122,10 +124,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           </Typography>
 
           {/* Tree Count */}
-          <Stack spacing={2} sx={{ mb: 3 }}>
+          <Stack spacing={1} sx={{ mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <TreeIcon color="primary" />
-              <Typography>Number of Trees</Typography>
+              <TreeIcon color="primary" fontSize="small" />
+              <Typography variant="body2">Number of Trees</Typography>
             </Box>
             <TextField
               fullWidth
@@ -141,10 +143,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           </Stack>
 
           {/* Budget */}
-          <Stack spacing={2} sx={{ mb: 3 }}>
+          <Stack spacing={1} sx={{ mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <BudgetIcon color="primary" />
-              <Typography>Budget</Typography>
+              <BudgetIcon color="primary" fontSize="small" />
+              <Typography variant="body2">Budget</Typography>
             </Box>
             <TextField
               fullWidth
@@ -160,11 +162,11 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             />
           </Stack>
 
-          {/* Timeline */}
-          <Stack spacing={2} sx={{ mb: 3 }}>
+          {/* Timeline - Simplified */}
+          <Stack spacing={1} sx={{ mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <TimelineIcon color="primary" />
-              <Typography>Timeline (months)</Typography>
+              <TimelineIcon color="primary" fontSize="small" />
+              <Typography variant="body2">Timeline: {treeData.timeline} months</Typography>
             </Box>
             <Box sx={{ px: 1 }}>
               <Slider
@@ -173,56 +175,54 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 min={1}
                 max={60}
                 step={1}
-                marks={[
-                  { value: 1, label: '1m' },
-                  { value: 12, label: '1y' },
-                  { value: 36, label: '3y' },
-                  { value: 60, label: '5y' }
-                ]}
                 valueLabelDisplay="auto"
               />
             </Box>
           </Stack>
 
-          <Typography variant="subtitle1" gutterBottom fontWeight="bold" sx={{ mt: 3 }}>
+          <Typography variant="subtitle1" gutterBottom fontWeight="bold" sx={{ mt: 2 }}>
             Map Layers
           </Typography>
 
-          {/* Heat Map Toggle */}
-          <FormControlLabel
-            control={
-              <Switch
-                checked={showHeatMap}
-                onChange={onHeatMapToggle}
-                color="primary"
-              />
-            }
-            label={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <HeatMapIcon color="primary" />
-                <Typography>Temperature Heat Map</Typography>
-              </Box>
-            }
-            sx={{ display: 'flex', mb: 1 }}
-          />
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            {/* Heat Map Toggle */}
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={showHeatMap}
+                  onChange={onHeatMapToggle}
+                  color="primary"
+                  size="small"
+                />
+              }
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <HeatMapIcon color="primary" fontSize="small" />
+                  <Typography variant="body2">Temperature Heat Map</Typography>
+                </Box>
+              }
+              sx={{ m: 0 }}
+            />
 
-          {/* Planting Zones Toggle */}
-          <FormControlLabel
-            control={
-              <Switch
-                checked={showPlantingZones}
-                onChange={onPlantingZonesToggle}
-                color="primary"
-              />
-            }
-            label={
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <LayersIcon color="primary" />
-                <Typography>Planting Zones</Typography>
-              </Box>
-            }
-            sx={{ display: 'flex' }}
-          />
+            {/* Planting Zones Toggle */}
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={showPlantingZones}
+                  onChange={onPlantingZonesToggle}
+                  color="primary"
+                  size="small"
+                />
+              }
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <LayersIcon color="primary" fontSize="small" />
+                  <Typography variant="body2">Planting Zones</Typography>
+                </Box>
+              }
+              sx={{ m: 0 }}
+            />
+          </Box>
         </Box>
       </Collapse>
     </Paper>

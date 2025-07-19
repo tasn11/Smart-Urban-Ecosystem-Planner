@@ -7,7 +7,6 @@ import {
   Collapse,
   IconButton
 } from '@mui/material';
-import Logo from './Logo';
 import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon
@@ -124,7 +123,7 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ outcomes 
                 }}
               >
                 {getIcon(outcome.icon)}
-                <Typography variant="h5" component="p" sx={{ mt: 1, fontWeight: 'bold' }}>
+                <Typography variant="h5" component="p" fontSize="medium" sx={{ mt: 1, fontWeight: 'bold' }}>
                   {outcome.value} {outcome.unit}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">

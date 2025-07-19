@@ -36,7 +36,7 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
         });
 
         // Add navigation controls
-        map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
+        map.current.addControl(new mapboxgl.NavigationControl(), 'top-left');
         
         // Handle map load success
         map.current.on('load', () => {
