@@ -30,9 +30,10 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
         
         map.current = new mapboxgl.Map({
           container: mapContainer.current,
-          style: 'mapbox://styles/mapbox/streets-v12',
+          style: 'mapbox://styles/talmoha/cmdasmyyk002901rv2kcz4koj',
           center: [location.lng, location.lat],
-          zoom: location.zoom
+          zoom: location.zoom,
+          antialias: true, // Enables antialiasing for smoother rendering
         });
 
         // Add navigation controls
@@ -234,29 +235,6 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
           <Typography variant="h5" gutterBottom color="error">
             Map Failed to Load
           </Typography>
-          <Typography variant="body1">
-            The map could not be loaded. This could be due to:
-          </Typography>
-          <ul style={{ textAlign: 'left' }}>
-            <li>An invalid or restricted Mapbox token</li>
-            <li>Network connectivity issues</li>
-            <li>CORS policy restrictions</li>
-            <li>Mapbox service disruption</li>
-          </ul>
-          <Typography variant="body2" sx={{ mt: 2 }}>
-            Check the browser console for more detailed error messages.
-          </Typography>
-          <Typography variant="body2" sx={{ mt: 2, fontStyle: 'italic' }}>
-            Note: The rest of the application functionality is still available.
-          </Typography>
-          <Box sx={{ mt: 3 }}>
-            <button 
-              onClick={() => setMapError(false)} 
-              style={{ padding: '8px 16px', cursor: 'pointer' }}
-            >
-              Retry Loading Map
-            </button>
-          </Box>
         </Paper>
       </Box>
     );
