@@ -27,9 +27,10 @@ const App: React.FC = () => {
     timeline: 12,
   });
 
-  // State for map layers
+  // State for map layers - only one should be true at a time
   const [showHeatMap, setShowHeatMap] = useState(true);
-  const [showPlantingZones, setShowPlantingZones] = useState(true);
+  const [showPlantingZones, setShowPlantingZones] = useState(false);
+  const [showTreeEquity, setShowTreeEquity] = useState(false);
 
   // Calculate environmental outcomes based on tree count
   const environmentalOutcomes = calculateEnvironmentalOutcomes(treeData.count);
@@ -39,14 +40,40 @@ const App: React.FC = () => {
     setTreeData(newData);
   };
 
-  // Toggle heat map
+  // Toggle heat map - turn off other toggles when this is turned on
   const handleHeatMapToggle = () => {
-    setShowHeatMap(!showHeatMap);
+    const newState = !showHeatMap;
+    setShowHeatMap(newState);
+    
+    // If turning on, turn off other toggles
+    if (newState) {
+      setShowPlantingZones(false);
+      setShowTreeEquity(false);
+    }
   };
 
-  // Toggle planting zones
+  // Toggle planting zones - turn off other toggles when this is turned on
   const handlePlantingZonesToggle = () => {
-    setShowPlantingZones(!showPlantingZones);
+    const newState = !showPlantingZones;
+    setShowPlantingZones(newState);
+    
+    // If turning on, turn off other toggles
+    if (newState) {
+      setShowHeatMap(false);
+      setShowTreeEquity(false);
+    }
+  };
+
+  // Toggle tree equity - turn off other toggles when this is turned on
+  const handleTreeEquityToggle = () => {
+    const newState = !showTreeEquity;
+    setShowTreeEquity(newState);
+    
+    // If turning on, turn off other toggles
+    if (newState) {
+      setShowHeatMap(false);
+      setShowPlantingZones(false);
+    }
   };
 
   return (
@@ -65,6 +92,7 @@ const App: React.FC = () => {
         <Map
           showHeatMap={showHeatMap}
           showPlantingZones={showPlantingZones}
+          showTreeEquity={showTreeEquity}
         />
 
         {/* Navbar - At the top of the page */}
@@ -78,6 +106,8 @@ const App: React.FC = () => {
           onHeatMapToggle={handleHeatMapToggle}
           showPlantingZones={showPlantingZones}
           onPlantingZonesToggle={handlePlantingZonesToggle}
+          showTreeEquity={showTreeEquity}
+          onTreeEquityToggle={handleTreeEquityToggle}
         />
 
         {/* Environmental Outcomes - Overlaid at the bottom */}

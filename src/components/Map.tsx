@@ -12,9 +12,10 @@ mapboxgl.accessToken = 'pk.eyJ1IjoidGFsbW9oYSIsImEiOiJjbWRhbzZvMnYwbGMwMm1wemhrc
 interface MapProps {
   showHeatMap: boolean;
   showPlantingZones: boolean;
+  showTreeEquity?: boolean;
 }
 
-const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
+const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquity = false }) => {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const [location] = useState<MapLocation>(defaultLocation);
@@ -64,17 +65,23 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
     // Define map styles
     const defaultStyleUrl = 'mapbox://styles/talmoha/cmdasmyyk002901rv2kcz4koj';
     const heatMapStyleUrl = 'mapbox://styles/talmoha/cmdatyseb00rz01sab5oqcd47';
+    const treeEquityStyleUrl = 'mapbox://styles/talmoha/cmdc2dqdd02f401s41qsx5s7a';
     
-    console.log(`Heat map toggle: ${showHeatMap ? 'ON' : 'OFF'}`);
+    console.log(`Heat map toggle: ${showHeatMap ? 'ON' : 'OFF'}, Tree Equity toggle: ${showTreeEquity ? 'ON' : 'OFF'}`);
     
-    // Change the map style based on heat map toggle
-    if (showHeatMap) {
+    // Determine which style to use based on toggle states
+    let styleUrl = defaultStyleUrl;
+    
+    if (showTreeEquity) {
+      console.log('Switching to tree equity style');
+      styleUrl = treeEquityStyleUrl;
+    } else if (showHeatMap) {
       console.log('Switching to heat map style');
-      map.current.setStyle(heatMapStyleUrl);
-    } else {
-      console.log('Switching to default style');
-      map.current.setStyle(defaultStyleUrl);
+      styleUrl = heatMapStyleUrl;
     }
+    
+    // Apply the selected style
+    map.current.setStyle(styleUrl);
     
     // When the style is loaded, set up the planting zones again
     map.current.once('style.load', () => {
@@ -167,7 +174,7 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
     return () => {
       // Clean up any event listeners if needed
     };
-  }, [showHeatMap, showPlantingZones]);
+  }, [showHeatMap, showPlantingZones, showTreeEquity]);
 
   // Fallback UI when map fails to load
   if (mapError) {

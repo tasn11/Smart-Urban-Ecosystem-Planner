@@ -19,7 +19,8 @@ import {
   AttachMoney as BudgetIcon,
   AccessTime as TimelineIcon,
   Layers as LayersIcon,
-  Thermostat as HeatMapIcon
+  Thermostat as HeatMapIcon,
+  Park as TreeEquityIcon
 } from '@mui/icons-material';
 import { TreeData } from '../types';
 
@@ -30,6 +31,8 @@ interface ControlPanelProps {
   onHeatMapToggle: () => void;
   showPlantingZones: boolean;
   onPlantingZonesToggle: () => void;
+  showTreeEquity?: boolean;
+  onTreeEquityToggle?: () => void;
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -38,7 +41,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   showHeatMap,
   onHeatMapToggle,
   showPlantingZones,
-  onPlantingZonesToggle
+  onPlantingZonesToggle,
+  showTreeEquity = false,
+  onTreeEquityToggle = () => {}
 }) => {
   const [expanded, setExpanded] = useState(true);
 
@@ -218,6 +223,25 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <LayersIcon color="primary" fontSize="small" />
                   <Typography variant="body2">Planting Zones</Typography>
+                </Box>
+              }
+              sx={{ m: 0 }}
+            />
+
+            {/* Tree Equity Toggle */}
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={showTreeEquity}
+                  onChange={onTreeEquityToggle}
+                  color="primary"
+                  size="small"
+                />
+              }
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <TreeEquityIcon color="primary" fontSize="small" />
+                  <Typography variant="body2">Tree Equity</Typography>
                 </Box>
               }
               sx={{ m: 0 }}
