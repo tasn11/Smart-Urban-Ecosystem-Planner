@@ -5,7 +5,6 @@ import ControlPanel from './components/ControlPanel';
 import EnvironmentalOutcomes from './components/EnvironmentalOutcomes';
 import Navbar from './components/Navbar';
 import { TreeData } from './types';
-import { calculateEnvironmentalOutcomes } from './data/mockData';
 
 // Create a theme
 const theme = createTheme({
@@ -33,7 +32,37 @@ const App: React.FC = () => {
   const [showTreeEquity, setShowTreeEquity] = useState(false);
 
   // Calculate environmental outcomes based on tree count
-  const environmentalOutcomes = calculateEnvironmentalOutcomes(treeData.count);
+  // Create an array of EnvironmentalOutcome objects
+  const environmentalOutcomes = [
+    {
+      id: 'co2',
+      name: 'CO₂ Reduction',
+      value: Math.round(treeData.count * 48.5), // kg per year
+      unit: 'kg/year',
+      icon: 'co2'
+    },
+    {
+      id: 'temperature',
+      name: 'Temperature Reduction',
+      value: parseFloat((treeData.count * 0.005).toFixed(2)), // degrees Celsius
+      unit: '°C',
+      icon: 'temperature'
+    },
+    {
+      id: 'energy',
+      name: 'Energy Savings',
+      value: Math.round(treeData.count * 12.5), // kWh per year
+      unit: 'kWh/year',
+      icon: 'energy'
+    },
+    {
+      id: 'water',
+      name: 'Stormwater Managed',
+      value: Math.round(treeData.count * 2.3 * 10) / 10, // cubic meters per year
+      unit: 'm³/year',
+      icon: 'air'
+    }
+  ];
 
   // Handle tree data changes
   const handleTreeDataChange = (newData: TreeData) => {

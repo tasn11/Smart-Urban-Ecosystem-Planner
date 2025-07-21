@@ -2,8 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Box, Typography, Paper } from '@mui/material';
-import { MapLocation, PlantingZone } from '../types';
-import { defaultLocation, mockPlantingZones } from '../data/mockData';
+import { MapLocation } from '../types';
 
 // You would normally store this in an environment variable
 // For this demo, we're hardcoding it (you should replace with your own token)
@@ -18,7 +17,11 @@ interface MapProps {
 const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquity = false }) => {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const map = useRef<mapboxgl.Map | null>(null);
-  const [location] = useState<MapLocation>(defaultLocation);
+  const [location] = useState<MapLocation>({
+    lat: 43.6532, // Toronto latitude
+    lng: -79.3832, // Toronto longitude
+    zoom: 12
+  });
   const [mapError, setMapError] = useState<boolean>(false);
 
   // Initialize map
@@ -66,8 +69,9 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquit
     const defaultStyleUrl = 'mapbox://styles/talmoha/cmdasmyyk002901rv2kcz4koj';
     const heatMapStyleUrl = 'mapbox://styles/talmoha/cmdatyseb00rz01sab5oqcd47';
     const treeEquityStyleUrl = 'mapbox://styles/talmoha/cmdc2dqdd02f401s41qsx5s7a';
+    const noPlantingZoneStyleUrl = 'mapbox://styles/talmoha/cmdchrvzs02fw01s41z9x91py';
     
-    console.log(`Heat map toggle: ${showHeatMap ? 'ON' : 'OFF'}, Tree Equity toggle: ${showTreeEquity ? 'ON' : 'OFF'}`);
+    console.log(`Heat map toggle: ${showHeatMap ? 'ON' : 'OFF'}, Tree Equity toggle: ${showTreeEquity ? 'ON' : 'OFF'}, No Planting Zone toggle: ${showPlantingZones ? 'ON' : 'OFF'}`);
     
     // Determine which style to use based on toggle states
     let styleUrl = defaultStyleUrl;
@@ -78,91 +82,25 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquit
     } else if (showHeatMap) {
       console.log('Switching to heat map style');
       styleUrl = heatMapStyleUrl;
+    } else if (showPlantingZones) {
+      console.log('Switching to no planting zone style');
+      styleUrl = noPlantingZoneStyleUrl;
     }
     
     // Apply the selected style
     map.current.setStyle(styleUrl);
     
-    // When the style is loaded, set up the planting zones again
+    // When the style is loaded
     map.current.once('style.load', () => {
-      console.log('Style loaded, setting up planting zones');
-      setupPlantingZones();
+      console.log('Style loaded');
     });
 
-    // Note: We're now using a dedicated map style for the heat map instead of adding a heat layer
-
-    // Function to setup planting zones
-    const setupPlantingZones = () => {
-      if (!map.current?.getSource('planting-zones')) {
-        try {
-          map.current?.addSource('planting-zones', {
-            'type': 'geojson',
-            'data': {
-              'type': 'FeatureCollection',
-              'features': mockPlantingZones.map((zone: PlantingZone) => ({
-                'type': 'Feature',
-                'properties': {
-                  'id': zone.id
-                },
-                'geometry': {
-                  'type': 'Polygon',
-                  'coordinates': [zone.coordinates]
-                }
-              }))
-            }
-          });
-
-          // Add planting zones layer
-          map.current?.addLayer({
-            'id': 'planting-zones-layer',
-            'type': 'fill',
-            'source': 'planting-zones',
-            'paint': {
-              'fill-color': '#0080ff',
-              'fill-opacity': 0.5,
-              'fill-outline-color': '#000'
-            }
-          });
-
-          // Add planting zones outline layer
-          map.current?.addLayer({
-            'id': 'planting-zones-outline',
-            'type': 'line',
-            'source': 'planting-zones',
-            'paint': {
-              'line-color': '#000',
-              'line-width': 2
-            }
-          });
-          
-          console.log('Planting zones layers added successfully');
-        } catch (error) {
-          console.error('Error adding planting zones layers:', error);
-        }
-      }
-
-      // Toggle planting zones visibility
-      if (map.current?.getLayer('planting-zones-layer')) {
-        map.current.setLayoutProperty(
-          'planting-zones-layer',
-          'visibility',
-          showPlantingZones ? 'visible' : 'none'
-        );
-        map.current.setLayoutProperty(
-          'planting-zones-outline',
-          'visibility',
-          showPlantingZones ? 'visible' : 'none'
-        );
-      }
-    };
+    // Note: We're now using dedicated map styles instead of adding layers
 
     // Check if map is loaded
-    if (map.current.loaded()) {
-      setupPlantingZones();
-    } else {
+    if (!map.current.loaded()) {
       // Set up one-time load event handler
       const onLoadHandler = () => {
-        setupPlantingZones();
         // Remove the event listener after it's been called
         map.current?.off('load', onLoadHandler);
       };

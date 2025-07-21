@@ -222,7 +222,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
               label={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <LayersIcon color="primary" fontSize="small" />
-                  <Typography variant="body2">Planting Zones</Typography>
+                  <Typography variant="body2">No Planting Zone</Typography>
                 </Box>
               }
               sx={{ m: 0 }}
