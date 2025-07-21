@@ -3,7 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Box, Typography, Paper } from '@mui/material';
 import { MapLocation, PlantingZone } from '../types';
-import { defaultLocation, mockPlantingZones, generateHeatMapData } from '../data/mockData';
+import { defaultLocation, mockPlantingZones } from '../data/mockData';
 
 // You would normally store this in an environment variable
 // For this demo, we're hardcoding it (you should replace with your own token)
@@ -61,68 +61,28 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
   useEffect(() => {
     if (!map.current) return;
 
-    // Function to setup heat map
-    const setupHeatMap = () => {
-      if (!map.current?.getSource('heat')) {
-        try {
-          const heatMapData = generateHeatMapData();
-          
-          map.current?.addSource('heat', {
-            'type': 'geojson',
-            'data': {
-              'type': 'FeatureCollection',
-              'features': heatMapData.map(point => ({
-                'type': 'Feature',
-                'properties': {
-                  'intensity': point.intensity
-                },
-                'geometry': {
-                  'type': 'Point',
-                  'coordinates': [point.lng, point.lat]
-                }
-              }))
-            }
-          });
+    // Define map styles
+    const defaultStyleUrl = 'mapbox://styles/talmoha/cmdasmyyk002901rv2kcz4koj';
+    const heatMapStyleUrl = 'mapbox://styles/talmoha/cmdatyseb00rz01sab5oqcd47';
+    
+    console.log(`Heat map toggle: ${showHeatMap ? 'ON' : 'OFF'}`);
+    
+    // Change the map style based on heat map toggle
+    if (showHeatMap) {
+      console.log('Switching to heat map style');
+      map.current.setStyle(heatMapStyleUrl);
+    } else {
+      console.log('Switching to default style');
+      map.current.setStyle(defaultStyleUrl);
+    }
+    
+    // When the style is loaded, set up the planting zones again
+    map.current.once('style.load', () => {
+      console.log('Style loaded, setting up planting zones');
+      setupPlantingZones();
+    });
 
-          // Add heat map layer
-          map.current?.addLayer({
-            'id': 'heat-layer',
-            'type': 'heatmap',
-            'source': 'heat',
-            'paint': {
-              'heatmap-weight': ['get', 'intensity'],
-              'heatmap-intensity': 1,
-              'heatmap-color': [
-                'interpolate',
-                ['linear'],
-                ['heatmap-density'],
-                0, 'rgba(0, 255, 0, 0)',
-                0.2, 'rgba(0, 255, 0, 0.2)',
-                0.4, 'rgba(0, 255, 0, 0.4)',
-                0.6, 'rgba(0, 255, 0, 0.6)',
-                0.8, 'rgba(0, 255, 0, 0.8)',
-                1, 'rgba(0, 255, 0, 1)'
-              ],
-              'heatmap-radius': 20,
-              'heatmap-opacity': 0.7
-            }
-          });
-          
-          console.log('Heat map layer added successfully');
-        } catch (error) {
-          console.error('Error adding heat map layer:', error);
-        }
-      }
-
-      // Toggle heat map visibility
-      if (map.current?.getLayer('heat-layer')) {
-        map.current.setLayoutProperty(
-          'heat-layer',
-          'visibility',
-          showHeatMap ? 'visible' : 'none'
-        );
-      }
-    };
+    // Note: We're now using a dedicated map style for the heat map instead of adding a heat layer
 
     // Function to setup planting zones
     const setupPlantingZones = () => {
@@ -191,12 +151,10 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones }) => {
 
     // Check if map is loaded
     if (map.current.loaded()) {
-      setupHeatMap();
       setupPlantingZones();
     } else {
       // Set up one-time load event handler
       const onLoadHandler = () => {
-        setupHeatMap();
         setupPlantingZones();
         // Remove the event listener after it's been called
         map.current?.off('load', onLoadHandler);
