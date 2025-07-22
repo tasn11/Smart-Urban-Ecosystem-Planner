@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Box, Typography, Paper } from '@mui/material';
-import { MapLocation } from '../types';
+import { MapLocation, LightPreset } from '../types';
 import MapLegend from './MapLegend';
 
 // You would normally store this in an environment variable
@@ -13,9 +13,15 @@ interface MapProps {
   showHeatMap: boolean;
   showPlantingZones: boolean;
   showTreeEquity?: boolean;
+  lightPreset?: LightPreset;
 }
 
-const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquity = false }) => {
+const Map: React.FC<MapProps> = ({ 
+  showHeatMap, 
+  showPlantingZones, 
+  showTreeEquity = false,
+  lightPreset = 'day'
+}) => {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const [location] = useState<MapLocation>({
@@ -35,7 +41,7 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquit
         
         map.current = new mapboxgl.Map({
           container: mapContainer.current,
-          style: 'mapbox://styles/talmoha/cmdasmyyk002901rv2kcz4koj',
+          style: 'mapbox://styles/talmoha/cmdasmyyk002901rv2kcz4koj', // Use the default style
           center: [location.lng, location.lat],
           zoom: location.zoom,
           antialias: true, // Enables antialiasing for smoother rendering
@@ -91,12 +97,11 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquit
     // Apply the selected style
     map.current.setStyle(styleUrl);
     
-    // When the style is loaded
+    // When the style is loaded, apply the light preset
     map.current.once('style.load', () => {
-      console.log('Style loaded');
+      console.log('Style loaded, applying light preset');
+      applyLightPreset();
     });
-
-    // Note: We're now using dedicated map styles instead of adding layers
 
     // Check if map is loaded
     if (!map.current.loaded()) {
@@ -114,6 +119,34 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquit
       // Clean up any event listeners if needed
     };
   }, [showHeatMap, showPlantingZones, showTreeEquity]);
+
+  // Function to apply light preset
+  const applyLightPreset = () => {
+    if (!map.current) return;
+    
+    // Wait for the style to be loaded before setting the light preset
+    const setLightPreset = () => {
+      if (map.current && map.current.isStyleLoaded()) {
+        console.log(`Setting light preset to: ${lightPreset}`);
+        
+        // Log the light preset being applied
+        console.log(`Applying light preset: ${lightPreset}`);
+        
+        map.current.setConfigProperty('basemap', 'lightPreset', lightPreset);
+      } else {
+        // If style isn't loaded yet, wait and try again
+        setTimeout(setLightPreset, 100);
+      }
+    };
+
+    setLightPreset();
+  };
+
+  // Handle light preset changes
+  useEffect(() => {
+    if (!map.current) return;
+    applyLightPreset();
+  }, [lightPreset]);
 
   // Fallback UI when map fails to load
   if (mapError) {

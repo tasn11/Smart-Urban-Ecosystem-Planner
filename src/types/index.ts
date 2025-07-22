@@ -23,3 +23,5 @@ export interface PlantingZone {
   coordinates: [number, number][];
   treeCount?: number;
 }
+
+export type LightPreset = 'dawn' | 'day' | 'dusk' | 'night';

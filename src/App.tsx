@@ -4,7 +4,8 @@ import Map from './components/Map';
 import ControlPanel from './components/ControlPanel';
 import EnvironmentalOutcomes from './components/EnvironmentalOutcomes';
 import Navbar from './components/Navbar';
-import { TreeData } from './types';
+import LightTimeControl from './components/LightTimeControl';
+import { TreeData, LightPreset } from './types';
 
 // Create a theme
 const theme = createTheme({
@@ -26,10 +27,13 @@ const App: React.FC = () => {
     timeline: 12,
   });
 
-  // State for map layers - only one should be true at a time
-  const [showHeatMap, setShowHeatMap] = useState(true);
+  // State for map layers - all default to false so none are active initially
+  const [showHeatMap, setShowHeatMap] = useState(false);
   const [showPlantingZones, setShowPlantingZones] = useState(false);
   const [showTreeEquity, setShowTreeEquity] = useState(false);
+  
+  // State for light preset
+  const [lightPreset, setLightPreset] = useState<LightPreset>('day');
 
   // Calculate environmental outcomes based on tree count
   // Create an array of EnvironmentalOutcome objects
@@ -122,6 +126,7 @@ const App: React.FC = () => {
           showHeatMap={showHeatMap}
           showPlantingZones={showPlantingZones}
           showTreeEquity={showTreeEquity}
+          lightPreset={lightPreset}
         />
 
         {/* Navbar - At the top of the page */}
@@ -137,6 +142,15 @@ const App: React.FC = () => {
           onPlantingZonesToggle={handlePlantingZonesToggle}
           showTreeEquity={showTreeEquity}
           onTreeEquityToggle={handleTreeEquityToggle}
+        />
+
+        {/* Light Time Control - Overlaid at the bottom left */}
+        <LightTimeControl 
+          lightPreset={lightPreset}
+          onLightPresetChange={setLightPreset}
+          showHeatMap={showHeatMap}
+          showPlantingZones={showPlantingZones}
+          showTreeEquity={showTreeEquity}
         />
 
         {/* Environmental Outcomes - Overlaid at the bottom */}
