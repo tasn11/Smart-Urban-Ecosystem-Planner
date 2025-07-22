@@ -110,7 +110,7 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ outcomes 
               gap: 2
             }}
           >
-            {outcomes.map((outcome, index) => (
+            {outcomes.map((outcome) => (
               <Box
                 key={outcome.id}
                 sx={{

@@ -10,8 +10,11 @@ import {
   Collapse,
   IconButton,
   InputAdornment,
-  Stack
+  Stack,
+  Tooltip,
+  Button
 } from '@mui/material';
+import InfoDialogs from './InfoDialogs';
 import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
@@ -20,7 +23,8 @@ import {
   AccessTime as TimelineIcon,
   Layers as LayersIcon,
   Thermostat as HeatMapIcon,
-  Park as TreeEquityIcon
+  Park as TreeEquityIcon,
+  InfoOutlined as InfoIcon
 } from '@mui/icons-material';
 import { TreeData } from '../types';
 
@@ -46,6 +50,15 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   onTreeEquityToggle = () => {}
 }) => {
   const [expanded, setExpanded] = useState(true);
+  const [openDialog, setOpenDialog] = useState<string | null>(null);
+
+  const handleOpenDialog = (dialogId: string) => {
+    setOpenDialog(dialogId);
+  };
+
+  const handleCloseDialog = () => {
+    setOpenDialog(null);
+  };
 
   const handleTreeCountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(event.target.value) || 0;
@@ -125,6 +138,156 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           }}
         >
           <Typography variant="subtitle1" gutterBottom fontWeight="bold">
+            Map Layers
+          </Typography>
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 3 }}>
+            {/* Heat Map Toggle */}
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={showHeatMap}
+                  onChange={onHeatMapToggle}
+                  color="primary"
+                  size="small"
+                />
+              }
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <HeatMapIcon color="primary" fontSize="small" />
+                  <Typography variant="body2">Temperature Heat Map</Typography>
+                  <Tooltip 
+                    title={
+                      <React.Fragment>
+                        Shows temperature variations across the city. Helps identify urban heat islands where tree planting can have the most cooling impact.
+                        <Button 
+                          size="small" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDialog('heatMap');
+                          }}
+                          sx={{ 
+                            color: '#4ac36cff', 
+                            textTransform: 'none', 
+                            fontSize: '0.7rem',
+                            ml: 1,
+                            minWidth: 'auto',
+                            p: '2px 4px',
+                            fontWeight: 'bold'
+                          }}
+                        >
+                          more
+                        </Button>
+                      </React.Fragment>
+                    } 
+                    arrow 
+                    placement="top"
+                  >
+                    <InfoIcon color="action" fontSize="small" sx={{ cursor: 'help' }} />
+                  </Tooltip>
+                </Box>
+              }
+              sx={{ m: 0 }}
+            />
+
+            {/* Planting Zones Toggle */}
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={showPlantingZones}
+                  onChange={onPlantingZonesToggle}
+                  color="primary"
+                  size="small"
+                />
+              }
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <LayersIcon color="primary" fontSize="small" />
+                  <Typography variant="body2">No Planting Zone</Typography>
+                  <Tooltip 
+                    title={
+                      <React.Fragment>
+                        Highlights areas where tree planting is restricted due to underground utilities, infrastructure, or other constraints.
+                        <Button 
+                          size="small" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDialog('plantingZones');
+                          }}
+                          sx={{ 
+                            color: '#4ac36cff', 
+                            textTransform: 'none', 
+                            fontSize: '0.7rem',
+                            ml: 1,
+                            minWidth: 'auto',
+                            p: '2px 4px',
+                            fontWeight: 'bold'
+                          }}
+                        >
+                          more
+                        </Button>
+                      </React.Fragment>
+                    } 
+                    arrow 
+                    placement="top"
+                  >
+                    <InfoIcon color="action" fontSize="small" sx={{ cursor: 'help' }} />
+                  </Tooltip>
+                </Box>
+              }
+              sx={{ m: 0 }}
+            />
+
+            {/* Tree Equity Toggle */}
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={showTreeEquity}
+                  onChange={onTreeEquityToggle}
+                  color="primary"
+                  size="small"
+                />
+              }
+              label={
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <TreeEquityIcon color="primary" fontSize="small" />
+                  <Typography variant="body2">Tree Equity</Typography>
+                  <Tooltip 
+                    title={
+                      <React.Fragment>
+                        Displays tree canopy coverage across different neighborhoods, highlighting areas with low tree equity that need prioritization.
+                        <Button 
+                          size="small" 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenDialog('treeEquity');
+                          }}
+                          sx={{ 
+                            color: '#4ac36cff', 
+                            textTransform: 'none', 
+                            fontSize: '0.7rem',
+                            ml: 1,
+                            minWidth: 'auto',
+                            p: '2px 4px',
+                            fontWeight: 'bold'
+                          }}
+                        >
+                          more
+                        </Button>
+                      </React.Fragment>
+                    } 
+                    arrow 
+                    placement="top"
+                  >
+                    <InfoIcon color="action" fontSize="small" sx={{ cursor: 'help' }} />
+                  </Tooltip>
+                </Box>
+              }
+              sx={{ m: 0 }}
+            />
+          </Box>
+
+          <Typography variant="subtitle1" gutterBottom fontWeight="bold">
             Planning Parameters
           </Typography>
 
@@ -185,70 +348,14 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             </Box>
           </Stack>
 
-          <Typography variant="subtitle1" gutterBottom fontWeight="bold" sx={{ mt: 2 }}>
-            Map Layers
-          </Typography>
-
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            {/* Heat Map Toggle */}
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={showHeatMap}
-                  onChange={onHeatMapToggle}
-                  color="primary"
-                  size="small"
-                />
-              }
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <HeatMapIcon color="primary" fontSize="small" />
-                  <Typography variant="body2">Temperature Heat Map</Typography>
-                </Box>
-              }
-              sx={{ m: 0 }}
-            />
-
-            {/* Planting Zones Toggle */}
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={showPlantingZones}
-                  onChange={onPlantingZonesToggle}
-                  color="primary"
-                  size="small"
-                />
-              }
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <LayersIcon color="primary" fontSize="small" />
-                  <Typography variant="body2">No Planting Zone</Typography>
-                </Box>
-              }
-              sx={{ m: 0 }}
-            />
-
-            {/* Tree Equity Toggle */}
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={showTreeEquity}
-                  onChange={onTreeEquityToggle}
-                  color="primary"
-                  size="small"
-                />
-              }
-              label={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <TreeEquityIcon color="primary" fontSize="small" />
-                  <Typography variant="body2">Tree Equity</Typography>
-                </Box>
-              }
-              sx={{ m: 0 }}
-            />
-          </Box>
         </Box>
       </Collapse>
+
+      {/* Import InfoDialogs component */}
+      <InfoDialogs 
+        openDialog={openDialog}
+        handleCloseDialog={handleCloseDialog}
+      />
     </Paper>
   );
 };

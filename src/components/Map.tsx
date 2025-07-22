@@ -3,6 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Box, Typography, Paper } from '@mui/material';
 import { MapLocation } from '../types';
+import MapLegend from './MapLegend';
 
 // You would normally store this in an environment variable
 // For this demo, we're hardcoding it (you should replace with your own token)
@@ -145,14 +146,27 @@ const Map: React.FC<MapProps> = ({ showHeatMap, showPlantingZones, showTreeEquit
 
   return (
     <Box
-      ref={mapContainer}
       sx={{
+        position: 'relative',
         height: '100%',
-        width: '100%',
-        borderRadius: 1,
-        overflow: 'hidden'
+        width: '100%'
       }}
-    />
+    >
+      <Box
+        ref={mapContainer}
+        sx={{
+          height: '100%',
+          width: '100%',
+          borderRadius: 1,
+          overflow: 'hidden'
+        }}
+      />
+      <MapLegend 
+        showHeatMap={showHeatMap}
+        showPlantingZones={showPlantingZones}
+        showTreeEquity={showTreeEquity}
+      />
+    </Box>
   );
 };
 
