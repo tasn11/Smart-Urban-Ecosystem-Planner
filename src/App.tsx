@@ -5,7 +5,7 @@ import ControlPanel from './components/ControlPanel';
 import EnvironmentalOutcomes from './components/EnvironmentalOutcomes';
 import Navbar from './components/Navbar';
 import LightTimeControl from './components/LightTimeControl';
-import { TreeData, LightPreset } from './types';
+import { TreeData, LightPreset, SelectedArea } from './types';
 
 // Create a theme
 const theme = createTheme({
@@ -34,6 +34,21 @@ const App: React.FC = () => {
   
   // State for light preset
   const [lightPreset, setLightPreset] = useState<LightPreset>('day');
+  
+  // State for drawing mode
+  const [isDrawingMode, setIsDrawingMode] = useState(false);
+  
+  // State for selected area
+  const [selectedArea, setSelectedArea] = useState<SelectedArea | null>(null);
+  
+  // State for environmental outcomes visibility
+  const [showOutcomes, setShowOutcomes] = useState(false);
+  
+  // State for control panel expansion
+  const [controlPanelExpanded, setControlPanelExpanded] = useState(true);
+  
+  // State for environmental outcomes panel expansion
+  const [outcomesExpanded, setOutcomesExpanded] = useState(false);
 
   // Calculate environmental outcomes based on tree count
   // Create an array of EnvironmentalOutcome objects
@@ -108,6 +123,20 @@ const App: React.FC = () => {
       setShowPlantingZones(false);
     }
   };
+  
+  // Toggle drawing mode
+  const handleDrawingModeToggle = () => {
+    setIsDrawingMode(!isDrawingMode);
+  };
+  
+  // Handle area selection
+  const handleAreaSelected = (area: SelectedArea) => {
+    setSelectedArea(area);
+    setIsDrawingMode(false);
+    setShowOutcomes(true);
+    setControlPanelExpanded(false); // Collapse the control panel
+    setOutcomesExpanded(true); // Expand the environmental outcomes panel
+  };
 
   return (
     <ThemeProvider theme={theme}>
@@ -127,6 +156,8 @@ const App: React.FC = () => {
           showPlantingZones={showPlantingZones}
           showTreeEquity={showTreeEquity}
           lightPreset={lightPreset}
+          isDrawingMode={isDrawingMode}
+          onAreaSelected={handleAreaSelected}
         />
 
         {/* Navbar - At the top of the page */}
@@ -142,6 +173,10 @@ const App: React.FC = () => {
           onPlantingZonesToggle={handlePlantingZonesToggle}
           showTreeEquity={showTreeEquity}
           onTreeEquityToggle={handleTreeEquityToggle}
+          isDrawingMode={isDrawingMode}
+          onDrawingModeToggle={handleDrawingModeToggle}
+          expanded={controlPanelExpanded}
+          setExpanded={setControlPanelExpanded}
         />
 
         {/* Light Time Control - Overlaid at the bottom left */}
@@ -154,7 +189,13 @@ const App: React.FC = () => {
         />
 
         {/* Environmental Outcomes - Overlaid at the bottom */}
-        <EnvironmentalOutcomes outcomes={environmentalOutcomes} />
+        <EnvironmentalOutcomes 
+          outcomes={environmentalOutcomes} 
+          selectedArea={selectedArea}
+          visible={showOutcomes}
+          expanded={outcomesExpanded}
+          setExpanded={setOutcomesExpanded}
+        />
       </Box>
     </ThemeProvider>
   );

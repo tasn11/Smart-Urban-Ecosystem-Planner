@@ -14,6 +14,7 @@ import {
   Tooltip,
   Button
 } from '@mui/material';
+import AddLocationIcon from '@mui/icons-material/AddLocation';
 import InfoDialogs from './InfoDialogs';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -37,6 +38,10 @@ interface ControlPanelProps {
   onPlantingZonesToggle: () => void;
   showTreeEquity?: boolean;
   onTreeEquityToggle?: () => void;
+  isDrawingMode?: boolean;
+  onDrawingModeToggle?: () => void;
+  expanded?: boolean;
+  setExpanded?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -47,9 +52,17 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   showPlantingZones,
   onPlantingZonesToggle,
   showTreeEquity = false,
-  onTreeEquityToggle = () => {}
+  onTreeEquityToggle = () => {},
+  isDrawingMode = false,
+  onDrawingModeToggle = () => {},
+  expanded: externalExpanded,
+  setExpanded: externalSetExpanded
 }) => {
-  const [expanded, setExpanded] = useState(true);
+  const [internalExpanded, setInternalExpanded] = useState(true);
+  
+  // Use external state if provided, otherwise use internal state
+  const expanded = externalExpanded !== undefined ? externalExpanded : internalExpanded;
+  const setExpanded = externalSetExpanded || setInternalExpanded;
   const [openDialog, setOpenDialog] = useState<string | null>(null);
 
   const handleOpenDialog = (dialogId: string) => {
@@ -347,6 +360,18 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
               />
             </Box>
           </Stack>
+
+          {/* Select Planting Location Button */}
+          <Button
+            variant={isDrawingMode ? "contained" : "outlined"}
+            color="primary"
+            startIcon={<AddLocationIcon />}
+            onClick={onDrawingModeToggle}
+            fullWidth
+            sx={{ mb: 2 }}
+          >
+            {isDrawingMode ? "Cancel Selection" : "Select Planting Location"}
+          </Button>
 
         </Box>
       </Collapse>

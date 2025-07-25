@@ -1,12 +1,13 @@
 import React, { useRef, useEffect, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { Box, Typography, Paper } from '@mui/material';
-import { MapLocation, LightPreset } from '../types';
+import MapboxDraw from '@mapbox/mapbox-gl-draw';
+import '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css';
+import { Box, Typography, Paper, Snackbar, Alert } from '@mui/material';
+import { MapLocation, LightPreset, SelectedArea } from '../types';
 import MapLegend from './MapLegend';
 
-// You would normally store this in an environment variable
-// For this demo, we're hardcoding it (you should replace with your own token)
+// place this in env file
 mapboxgl.accessToken = 'pk.eyJ1IjoidGFsbW9oYSIsImEiOiJjbWRhbzZvMnYwbGMwMm1wemhrczBsMjFoIn0.OkZluudSkDAwhvMtNaKmgg';
 
 interface MapProps {
@@ -14,22 +15,32 @@ interface MapProps {
   showPlantingZones: boolean;
   showTreeEquity?: boolean;
   lightPreset?: LightPreset;
+  isDrawingMode?: boolean;
+  onAreaSelected?: (area: SelectedArea) => void;
 }
 
 const Map: React.FC<MapProps> = ({ 
   showHeatMap, 
   showPlantingZones, 
   showTreeEquity = false,
-  lightPreset = 'day'
+  lightPreset = 'day',
+  isDrawingMode = false,
+  onAreaSelected = () => {}
 }) => {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const map = useRef<mapboxgl.Map | null>(null);
+  const draw = useRef<MapboxDraw | null>(null);
   const [location] = useState<MapLocation>({
     lat: 43.6532, // Toronto latitude
     lng: -79.3832, // Toronto longitude
     zoom: 12
   });
   const [mapError, setMapError] = useState<boolean>(false);
+  const [notification, setNotification] = useState<{show: boolean, message: string, severity: 'success' | 'info' | 'warning' | 'error'}>({
+    show: false,
+    message: '',
+    severity: 'info'
+  });
 
   // Initialize map
   useEffect(() => {
@@ -49,6 +60,19 @@ const Map: React.FC<MapProps> = ({
 
         // Add navigation controls
         map.current.addControl(new mapboxgl.NavigationControl(), 'top-left');
+        
+        // Initialize the drawing control without visible buttons
+        draw.current = new MapboxDraw({
+          displayControlsDefault: false,
+          controls: {
+            polygon: false,
+            trash: false
+          },
+          defaultMode: 'simple_select'
+        });
+        
+        // Add the draw control to the map
+        map.current.addControl(draw.current, 'top-left');
         
         // Handle map load success
         map.current.on('load', () => {
@@ -147,6 +171,140 @@ const Map: React.FC<MapProps> = ({
     if (!map.current) return;
     applyLightPreset();
   }, [lightPreset]);
+  
+  // Keep track of the selected feature ID
+  const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
+  
+  // Track if a polygon was successfully drawn
+  const [polygonDrawn, setPolygonDrawn] = useState<boolean>(false);
+  
+  // Handle drawing mode changes
+  useEffect(() => {
+    if (!map.current || !draw.current) return;
+    
+    // Enable/disable drawing mode
+    if (isDrawingMode) {
+      // Reset the polygonDrawn flag when entering drawing mode
+      setPolygonDrawn(false);
+      
+      // Show notification
+      setNotification({
+        show: true,
+        message: 'Draw a polygon on the map to select your planting area',
+        severity: 'info'
+      });
+      
+      // Set the draw mode to draw_polygon
+      draw.current.changeMode('draw_polygon');
+      
+      // Add event listeners for drawing events
+      map.current.on('draw.create', handleDrawCreate);
+      map.current.on('draw.update', handleDrawCreate);
+      
+      // If there's a previously selected feature, delete it before starting a new one
+      if (selectedFeatureId) {
+        draw.current.delete(selectedFeatureId);
+        setSelectedFeatureId(null);
+      }
+    } else {
+      // When exiting drawing mode
+      
+      // Only delete features if the user explicitly canceled (didn't complete a polygon)
+      if (!polygonDrawn && draw.current.getAll().features.length > 0) {
+        draw.current.deleteAll();
+        setSelectedFeatureId(null);
+      }
+      
+      // Switch to simple_select mode
+      draw.current.changeMode('simple_select');
+      
+      // Remove event listeners
+      map.current.off('draw.create', handleDrawCreate);
+      map.current.off('draw.update', handleDrawCreate);
+      
+      // Reset the polygonDrawn flag
+      setPolygonDrawn(false);
+    }
+    
+    return () => {
+      if (map.current) {
+        map.current.off('draw.create', handleDrawCreate);
+        map.current.off('draw.update', handleDrawCreate);
+      }
+    };
+  }, [isDrawingMode, selectedFeatureId]);
+  
+  // Handle draw creation/update
+  const handleDrawCreate = (e: { features: GeoJSON.Feature[] }) => {
+    if (e.features && e.features.length > 0) {
+      const feature = e.features[0];
+      
+      if (feature.geometry.type === 'Polygon') {
+        // Store the feature ID for later reference
+        setSelectedFeatureId(feature.id as string);
+        
+        // Extract coordinates and ensure they are [number, number][] type
+        const rawCoordinates = feature.geometry.coordinates[0];
+        const coordinates: [number, number][] = rawCoordinates.map(coord => 
+          [coord[0] as number, coord[1] as number]
+        );
+        
+        // Calculate area (approximate)
+        const area = calculatePolygonArea(coordinates);
+        
+        // Create selected area object
+        const selectedArea: SelectedArea = {
+          coordinates: coordinates,
+          area: area
+        };
+        
+        // Set the polygonDrawn flag to true to indicate a successful polygon creation
+        setPolygonDrawn(true);
+        
+        // Call the callback with the selected area
+        onAreaSelected(selectedArea);
+        
+        // Show success notification
+        setNotification({
+          show: true,
+          message: `Area selected: ${area.toFixed(2)} m²`,
+          severity: 'success'
+        });
+      }
+    }
+  };
+  
+  // Calculate polygon area (approximate)
+  const calculatePolygonArea = (coordinates: [number, number][]) => {
+    // Simple approximation for small areas
+    // For more accurate calculations, you would use a proper geospatial library
+    let area = 0;
+    
+    if (coordinates.length < 3) {
+      return area;
+    }
+    
+    // Convert to meters (very approximate)
+    const toMeters = (lat: number, lng: number) => {
+      const earthRadius = 6371000; // meters
+      const x = lng * Math.PI / 180 * Math.cos(lat * Math.PI / 180) * earthRadius;
+      const y = lat * Math.PI / 180 * earthRadius;
+      return [x, y];
+    };
+    
+    const points = coordinates.map(coord => toMeters(coord[1], coord[0]));
+    
+    for (let i = 0; i < points.length - 1; i++) {
+      area += points[i][0] * points[i+1][1] - points[i+1][0] * points[i][1];
+    }
+    
+    return Math.abs(area / 2);
+  };
+  
+  // Handle notification close
+  const handleNotificationClose = () => {
+    setNotification({...notification, show: false});
+  };
 
   // Fallback UI when map fails to load
   if (mapError) {
@@ -199,6 +357,22 @@ const Map: React.FC<MapProps> = ({
         showPlantingZones={showPlantingZones}
         showTreeEquity={showTreeEquity}
       />
+      
+      {/* Notification for drawing mode */}
+      <Snackbar 
+        open={notification.show} 
+        autoHideDuration={6000} 
+        onClose={handleNotificationClose}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert 
+          onClose={handleNotificationClose} 
+          severity={notification.severity} 
+          sx={{ width: '100%' }}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

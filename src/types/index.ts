@@ -12,6 +12,11 @@ export interface TreeData {
   timeline: number; // in months
 }
 
+export interface SelectedArea {
+  coordinates: [number, number][];
+  area?: number; // in square meters
+}
+
 export interface MapLocation {
   lat: number;
   lng: number;

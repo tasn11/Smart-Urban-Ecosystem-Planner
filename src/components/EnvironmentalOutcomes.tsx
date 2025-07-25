@@ -5,11 +5,13 @@ import {
   Typography,
   useTheme,
   Collapse,
-  IconButton
+  IconButton,
+  Divider
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
-  ExpandLess as ExpandLessIcon
+  ExpandLess as ExpandLessIcon,
+  LocationOn as LocationIcon
 } from '@mui/icons-material';
 import {
   Co2 as Co2Icon,
@@ -17,15 +19,29 @@ import {
   Air as AirIcon,
   BoltOutlined as EnergyIcon
 } from '@mui/icons-material';
-import { EnvironmentalOutcome } from '../types';
+import { EnvironmentalOutcome, SelectedArea } from '../types';
 
 interface EnvironmentalOutcomesProps {
   outcomes: EnvironmentalOutcome[];
+  selectedArea?: SelectedArea | null;
+  visible?: boolean;
+  expanded?: boolean;
+  setExpanded?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ outcomes }) => {
+const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ 
+  outcomes, 
+  selectedArea = null,
+  visible = true,
+  expanded: externalExpanded,
+  setExpanded: externalSetExpanded
+}) => {
   const theme = useTheme();
-  const [expanded, setExpanded] = useState(true);
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  
+  // Use external state if provided, otherwise use internal state
+  const expanded = externalExpanded !== undefined ? externalExpanded : internalExpanded;
+  const setExpanded = externalSetExpanded || setInternalExpanded;
 
   // Function to get the appropriate icon for each outcome
   const getIcon = (iconType: string) => {
@@ -54,7 +70,9 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ outcomes 
         maxHeight: '30vh', // Limit height to 30% of viewport height
         zIndex: 1000,
         borderRadius: 2,
-        overflow: 'hidden'
+        overflow: 'hidden',
+        display: visible ? 'flex' : 'none',
+        flexDirection: 'column'
       }}
     >
       <Box
@@ -100,6 +118,31 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ outcomes 
             },
           }}
         >
+          {selectedArea && (
+            <Box sx={{ mb: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                <LocationIcon color="primary" sx={{ mr: 1 }} />
+                <Typography variant="subtitle2" fontWeight="bold">
+                  Selected Planting Area
+                </Typography>
+              </Box>
+              <Typography variant="body2" sx={{ ml: 4, fontFamily: 'monospace', fontSize: '0.8rem' }}>
+                {selectedArea.coordinates.map((coord, index) => (
+                  <span key={index}>
+                    [{coord[0].toFixed(6)}, {coord[1].toFixed(6)}]
+                    {index < selectedArea.coordinates.length - 1 ? ', ' : ''}
+                  </span>
+                ))}
+              </Typography>
+              {selectedArea.area && (
+                <Typography variant="body2" sx={{ ml: 4, mt: 1 }}>
+                  Area: {selectedArea.area.toFixed(2)} m²
+                </Typography>
+              )}
+              <Divider sx={{ my: 2 }} />
+            </Box>
+          )}
+          
           <Box
             sx={{
               display: 'flex',
