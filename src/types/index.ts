@@ -1,3 +1,19 @@
+export interface TreeSpecies {
+  name: string;
+  reason: string;
+}
+
+export interface EnergySavings {
+  cooling: number;
+  heating: number;
+}
+
+export interface TreeRecommendationData {
+  co2_kg_per_year: number;
+  energy_savings_kwh: EnergySavings;
+  species: TreeSpecies[];
+}
+
 export interface EnvironmentalOutcome {
   id: string;
   name: string;

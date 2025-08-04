@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Paper,
@@ -6,7 +6,8 @@ import {
   useTheme,
   Collapse,
   IconButton,
-  Divider
+  Divider,
+  CircularProgress
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -17,9 +18,12 @@ import {
   Co2 as Co2Icon,
   Thermostat as TemperatureIcon,
   Air as AirIcon,
-  BoltOutlined as EnergyIcon
+  BoltOutlined as EnergyIcon,
+  Park as TreeIcon
 } from '@mui/icons-material';
-import { EnvironmentalOutcome, SelectedArea } from '../types';
+import { EnvironmentalOutcome, SelectedArea, TreeRecommendationData, TreeSpecies } from '../types';
+import { getTreeRecommendation } from '../backend/LlmCall';
+import { predictCO2 } from '../backend/API_Call';
 
 interface EnvironmentalOutcomesProps {
   outcomes: EnvironmentalOutcome[];
@@ -27,6 +31,7 @@ interface EnvironmentalOutcomesProps {
   visible?: boolean;
   expanded?: boolean;
   setExpanded?: React.Dispatch<React.SetStateAction<boolean>>;
+  treeCount?: number;
 }
 
 const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({ 
@@ -34,14 +39,60 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
   selectedArea = null,
   visible = true,
   expanded: externalExpanded,
-  setExpanded: externalSetExpanded
+  setExpanded: externalSetExpanded,
+  treeCount = 100
 }) => {
   const theme = useTheme();
   const [internalExpanded, setInternalExpanded] = useState(false);
+  const [recommendations, setRecommendations] = useState<TreeRecommendationData | null>(null);
+  const [co2Prediction, setCo2Prediction] = useState<number | null>(null);
+  const [co2Loading, setCo2Loading] = useState(true);
   
   // Use external state if provided, otherwise use internal state
   const expanded = externalExpanded !== undefined ? externalExpanded : internalExpanded;
   const setExpanded = externalSetExpanded || setInternalExpanded;
+
+  // Fetch tree recommendations and CO2 prediction when selectedArea or treeCount changes
+  useEffect(() => {
+    // Set loading state to true immediately when selectedArea or treeCount changes
+    setCo2Loading(true);
+    
+    const fetchData = async () => {
+      if (selectedArea && selectedArea.coordinates && selectedArea.coordinates.length > 0) {
+        try {
+          // Get tree recommendations
+          const recData = await getTreeRecommendation();
+          setRecommendations(recData);
+          
+          // Get CO2 prediction
+          const prediction = await predictCO2(treeCount, selectedArea.coordinates);
+          setCo2Prediction(prediction);
+        } catch (err) {
+          console.error('Failed to fetch data:', err);
+        } finally {
+          setCo2Loading(false);
+        }
+      } else {
+        // If there's no selected area, don't show loading state
+        setCo2Loading(false);
+      }
+    };
+
+    // Small delay to ensure loading state is applied before fetching data
+    const timer = setTimeout(() => {
+      fetchData();
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, [selectedArea, treeCount]);
+
+  // Update the CO2 outcome with the prediction if available
+  const updatedOutcomes = outcomes.map(outcome => {
+    if (outcome.id === 'co2' && co2Prediction !== null) {
+      return { ...outcome, value: Math.round(co2Prediction) };
+    }
+    return outcome;
+  });
 
   // Function to get the appropriate icon for each outcome
   const getIcon = (iconType: string) => {
@@ -97,6 +148,12 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
         </IconButton>
       </Box>
       <Collapse in={expanded}>
+        {co2Loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, flexDirection: 'column' }}>
+            <CircularProgress size={40} sx={{ mb: 2 }} />
+            <Typography variant="body1">Calculating environmental outcomes...</Typography>
+          </Box>
+        ) : (
         <Box 
           sx={{ 
             p: 2,
@@ -153,7 +210,7 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
               gap: 2
             }}
           >
-            {outcomes.map((outcome) => (
+            {updatedOutcomes.map((outcome) => (
               <Box
                 key={outcome.id}
                 sx={{
@@ -175,7 +232,35 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
               </Box>
             ))}
           </Box>
+
+          {/* Tree Recommendations Section */}
+          {recommendations && (
+            <>
+              <Divider sx={{ my: 3 }} />
+              
+              <Typography variant="subtitle1" gutterBottom fontWeight="bold">
+                Recommended Tree Species
+              </Typography>
+              
+              <Box sx={{ mt: 2 }}>
+                {recommendations.species.map((species: TreeSpecies, index: number) => (
+                  <Box key={index} sx={{ mb: 2, display: 'flex', alignItems: 'flex-start' }}>
+                    <TreeIcon color="primary" sx={{ mr: 1, mt: 0.5 }} />
+                    <Box>
+                      <Typography variant="subtitle2" fontWeight="bold">
+                        {species.name}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {species.reason}
+                      </Typography>
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            </>
+          )}
         </Box>
+        )}
       </Collapse>
     </Paper>
   );

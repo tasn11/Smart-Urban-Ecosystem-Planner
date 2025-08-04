@@ -50,13 +50,12 @@ const App: React.FC = () => {
   // State for environmental outcomes panel expansion
   const [outcomesExpanded, setOutcomesExpanded] = useState(false);
 
-  // Calculate environmental outcomes based on tree count
-  // Create an array of EnvironmentalOutcome objects
+  // mock data
   const environmentalOutcomes = [
     {
       id: 'co2',
       name: 'CO₂ Reduction',
-      value: Math.round(treeData.count * 48.5), // kg per year
+      value: 0,
       unit: 'kg/year',
       icon: 'co2'
     },
@@ -195,6 +194,7 @@ const App: React.FC = () => {
           visible={showOutcomes}
           expanded={outcomesExpanded}
           setExpanded={setOutcomesExpanded}
+          treeCount={treeData.count}
         />
       </Box>
     </ThemeProvider>

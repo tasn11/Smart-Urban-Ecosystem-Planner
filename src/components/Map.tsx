@@ -7,8 +7,7 @@ import { Box, Typography, Paper, Snackbar, Alert } from '@mui/material';
 import { MapLocation, LightPreset, SelectedArea } from '../types';
 import MapLegend from './MapLegend';
 
-// place this in env file
-mapboxgl.accessToken = 'pk.eyJ1IjoidGFsbW9oYSIsImEiOiJjbWRhbzZvMnYwbGMwMm1wemhrczBsMjFoIn0.OkZluudSkDAwhvMtNaKmgg';
+mapboxgl.accessToken = process.env.REACT_APP_MAPBOX_ACCESS_TOKEN || 'pk.eyJ1IjoidGFsbW9oYSIsImEiOiJjbWRhbzZvMnYwbGMwMm1wemhrczBsMjFoIn0.OkZluudSkDAwhvMtNaKmgg';
 
 interface MapProps {
   showHeatMap: boolean;
