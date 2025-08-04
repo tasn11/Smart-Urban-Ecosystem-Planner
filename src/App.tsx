@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CssBaseline, ThemeProvider, createTheme, Box } from '@mui/material';
+import { CssBaseline, ThemeProvider, createTheme, Box, Button } from '@mui/material';
 import Map from './components/Map';
 import ControlPanel from './components/ControlPanel';
 import EnvironmentalOutcomes from './components/EnvironmentalOutcomes';
@@ -132,9 +132,26 @@ const App: React.FC = () => {
   const handleAreaSelected = (area: SelectedArea) => {
     setSelectedArea(area);
     setIsDrawingMode(false);
+    // Don't automatically show outcomes, wait for user to click "View Results" button
+    setOutcomesExpanded(true); // Expand the environmental outcomes panel when it does show
+  };
+  
+  // Handle view results button click
+  const handleViewResults = () => {
     setShowOutcomes(true);
-    setControlPanelExpanded(false); // Collapse the control panel
-    setOutcomesExpanded(true); // Expand the environmental outcomes panel
+    // Hide control panel completely instead of just collapsing it
+  };
+  
+  // Handle create new scenario button click
+  const handleCreateNewScenario = () => {
+    setShowOutcomes(false);
+    setSelectedArea(null);
+    // Reset tree data to default values
+    setTreeData({
+      count: 100,
+      budget: 50000,
+      timeline: 12,
+    });
   };
 
   return (
@@ -162,21 +179,59 @@ const App: React.FC = () => {
         {/* Navbar - At the top of the page */}
         <Navbar />
 
-        {/* Control Panel - Moved to top right */}
-        <ControlPanel
-          treeData={treeData}
-          onTreeDataChange={handleTreeDataChange}
-          showHeatMap={showHeatMap}
-          onHeatMapToggle={handleHeatMapToggle}
-          showPlantingZones={showPlantingZones}
-          onPlantingZonesToggle={handlePlantingZonesToggle}
-          showTreeEquity={showTreeEquity}
-          onTreeEquityToggle={handleTreeEquityToggle}
-          isDrawingMode={isDrawingMode}
-          onDrawingModeToggle={handleDrawingModeToggle}
-          expanded={controlPanelExpanded}
-          setExpanded={setControlPanelExpanded}
-        />
+        {/* Control Panel - Only shown when outcomes are not visible */}
+        {!showOutcomes && (
+          <ControlPanel
+            treeData={treeData}
+            onTreeDataChange={handleTreeDataChange}
+            showHeatMap={showHeatMap}
+            onHeatMapToggle={handleHeatMapToggle}
+            showPlantingZones={showPlantingZones}
+            onPlantingZonesToggle={handlePlantingZonesToggle}
+            showTreeEquity={showTreeEquity}
+            onTreeEquityToggle={handleTreeEquityToggle}
+            isDrawingMode={isDrawingMode}
+            onDrawingModeToggle={handleDrawingModeToggle}
+            expanded={controlPanelExpanded}
+            setExpanded={setControlPanelExpanded}
+            selectedArea={selectedArea}
+            onViewResults={handleViewResults}
+          />
+        )}
+        
+        {/* Create New Scenario Button - Only shown when outcomes are visible */}
+        {showOutcomes && (
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 74, // Below navbar
+              right: 20,
+              zIndex: 1000
+            }}
+          >
+            <Button
+              variant="outlined"
+              onClick={handleCreateNewScenario}
+              sx={{ 
+                fontWeight: 'bold',
+                bgcolor: 'white',
+                color: 'primary.main',
+                borderRadius: '20px',
+                px: 3,
+                textTransform: 'none',
+                borderColor: '#e0e0e0',
+                boxShadow: '0px 3px 8px rgba(0,0,0,0.15)',
+                '&:hover': {
+                  bgcolor: '#f5f5f5',
+                  boxShadow: '0px 4px 10px rgba(0,0,0,0.2)',
+                  borderColor: '#e0e0e0'
+                }
+              }}
+            >
+              Create new scenario
+            </Button>
+          </Box>
+        )}
 
         {/* Light Time Control - Overlaid at the bottom left */}
         <LightTimeControl 

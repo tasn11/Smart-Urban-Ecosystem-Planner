@@ -115,15 +115,16 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
       elevation={3}
       sx={{
         position: 'absolute',
-        bottom: 20,
-        left: 20,
-        right: 20,
-        maxHeight: '30vh', // Limit height to 30% of viewport height
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: expanded ? '60vh' : 'auto', // Take up 60% of the viewport height
         zIndex: 1000,
-        borderRadius: 2,
+        borderRadius: { xs: '16px 16px 0 0', md: '16px 16px 0 0' }, // Rounded corners only at the top
         overflow: 'hidden',
         display: visible ? 'flex' : 'none',
-        flexDirection: 'column'
+        flexDirection: 'column',
+        transition: 'height 0.3s ease-in-out' // Smooth transition for height changes
       }}
     >
       <Box
@@ -144,7 +145,7 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
           onClick={() => setExpanded(!expanded)}
           sx={{ color: 'white' }}
         >
-          {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          {expanded ? <ExpandMoreIcon /> : <ExpandLessIcon />}
         </IconButton>
       </Box>
       <Collapse in={expanded}>
@@ -157,7 +158,7 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
         <Box 
           sx={{ 
             p: 2,
-            maxHeight: 'calc(30vh - 64px)', // 30% of viewport height minus header height
+            height: 'calc(60vh - 64px)', // 60% of viewport height minus header height
             overflowY: 'auto',
             '&::-webkit-scrollbar': {
               width: '8px',

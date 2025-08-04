@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   Box,
   Typography,
-  Slider,
+  // Slider,
   TextField,
   FormControlLabel,
   Switch,
@@ -21,13 +21,14 @@ import {
   ExpandLess as ExpandLessIcon,
   ForestOutlined as TreeIcon,
   AttachMoney as BudgetIcon,
-  AccessTime as TimelineIcon,
+  // AccessTime as TimelineIcon,
   Layers as LayersIcon,
   Thermostat as HeatMapIcon,
   Park as TreeEquityIcon,
-  InfoOutlined as InfoIcon
+  InfoOutlined as InfoIcon,
+  ArrowForward as ArrowForwardIcon
 } from '@mui/icons-material';
-import { TreeData } from '../types';
+import { TreeData, SelectedArea } from '../types';
 
 interface ControlPanelProps {
   treeData: TreeData;
@@ -42,6 +43,8 @@ interface ControlPanelProps {
   onDrawingModeToggle?: () => void;
   expanded?: boolean;
   setExpanded?: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedArea?: SelectedArea | null;
+  onViewResults?: () => void;
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -56,7 +59,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   isDrawingMode = false,
   onDrawingModeToggle = () => {},
   expanded: externalExpanded,
-  setExpanded: externalSetExpanded
+  setExpanded: externalSetExpanded,
+  selectedArea = null,
+  onViewResults = () => {}
 }) => {
   const [internalExpanded, setInternalExpanded] = useState(true);
   
@@ -83,9 +88,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
     onTreeDataChange({ ...treeData, budget: value });
   };
 
-  const handleTimelineChange = (_event: Event, value: number | number[]) => {
-    onTreeDataChange({ ...treeData, timeline: value as number });
-  };
+  // const handleTimelineChange = (_event: Event, value: number | number[]) => {
+  //   onTreeDataChange({ ...treeData, timeline: value as number });
+  // };
 
   return (
     <Paper
@@ -122,7 +127,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           onClick={() => setExpanded(!expanded)}
           sx={{ color: 'white' }}
         >
-          {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          {expanded ? <ExpandMoreIcon /> : <ExpandLessIcon />}
         </IconButton>
       </Box>
 
@@ -343,7 +348,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             />
           </Stack>
 
-          {/* Timeline - Simplified */}
+          {/* Timeline - Simplified
           <Stack spacing={1} sx={{ mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <TimelineIcon color="primary" fontSize="small" />
@@ -359,7 +364,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 valueLabelDisplay="auto"
               />
             </Box>
-          </Stack>
+          </Stack> */}
 
           {/* Select Planting Location Button */}
           <Button
@@ -368,10 +373,44 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             startIcon={<AddLocationIcon />}
             onClick={onDrawingModeToggle}
             fullWidth
-            sx={{ mb: 2 }}
+            sx={{ 
+              mb: 2,
+              fontWeight: 'medium',
+              borderRadius: '20px',
+              textTransform: 'none',
+              boxShadow: isDrawingMode ? '0px 2px 4px rgba(0,0,0,0.2)' : '0px 2px 4px rgba(0,0,0,0.1)',
+              '&:hover': {
+                boxShadow: '0px 3px 6px rgba(0,0,0,0.15)'
+              }
+            }}
           >
-            {isDrawingMode ? "Cancel Selection" : "Select Planting Location"}
+            {isDrawingMode ? "Cancel selection" : "Select planting location"}
           </Button>
+
+          {/* View Results Button - Only shown when an area is selected */}
+          {selectedArea && (
+            <Button
+              variant="contained"
+              onClick={onViewResults}
+              fullWidth
+              endIcon={<ArrowForwardIcon />}
+              sx={{ 
+                mb: 2,
+                fontWeight: 'medium',
+                bgcolor: 'primary.main',
+                color: 'white',
+                borderRadius: '20px',
+                textTransform: 'none',
+                boxShadow: '0px 2px 4px rgba(0,0,0,0.1)',
+                '&:hover': {
+                  bgcolor: 'primary.dark',
+                  boxShadow: '0px 3px 6px rgba(0,0,0,0.15)'
+                }
+              }}
+            >
+              View environmental outcomes
+            </Button>
+          )}
 
         </Box>
       </Collapse>
