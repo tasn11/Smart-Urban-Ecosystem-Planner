@@ -9,7 +9,7 @@ import {
   Paper,
   Collapse,
   IconButton,
-  InputAdornment,
+  // InputAdornment,
   Stack,
   Tooltip,
   Button
@@ -20,7 +20,7 @@ import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
   ForestOutlined as TreeIcon,
-  AttachMoney as BudgetIcon,
+  // AttachMoney as BudgetIcon,
   // AccessTime as TimelineIcon,
   Layers as LayersIcon,
   Thermostat as HeatMapIcon,
@@ -83,10 +83,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
     onTreeDataChange({ ...treeData, count: value });
   };
 
-  const handleBudgetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(event.target.value) || 0;
-    onTreeDataChange({ ...treeData, budget: value });
-  };
+  // const handleBudgetChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const value = parseInt(event.target.value) || 0;
+  //   onTreeDataChange({ ...treeData, budget: value });
+  // };
 
   // const handleTimelineChange = (_event: Event, value: number | number[]) => {
   //   onTreeDataChange({ ...treeData, timeline: value as number });
@@ -329,7 +329,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           </Stack>
 
           {/* Budget */}
-          <Stack spacing={1} sx={{ mb: 2 }}>
+          {/* <Stack spacing={1} sx={{ mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <BudgetIcon color="primary" fontSize="small" />
               <Typography variant="body2">Budget</Typography>
@@ -346,7 +346,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
               }}
               size="small"
             />
-          </Stack>
+          </Stack> */}
 
           {/* Timeline - Simplified
           <Stack spacing={1} sx={{ mb: 2 }}>

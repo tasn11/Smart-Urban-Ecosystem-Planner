@@ -29,8 +29,8 @@ import {
   Park as TreeIcon
 } from '@mui/icons-material';
 import { EnvironmentalOutcome, SelectedArea, TreeRecommendationData, TreeSpecies } from '../types';
-import { predictEnvironmentalOutcomes } from '../backend/API_Call';
-import { getTreeRecommendation } from '../backend/TreeRecommendationBackup';
+import { predictEnvironmentalOutcomes } from '../backend_calls/API_Call';
+import { getTreeRecommendation } from '../backend_calls/TreeRecommendationBackup';
 
 interface EnvironmentalOutcomesProps {
   outcomes: EnvironmentalOutcome[];
@@ -317,7 +317,7 @@ const EnvironmentalOutcomes: React.FC<EnvironmentalOutcomesProps> = ({
                 {reasoningForPredictions && (
                   <Box sx={{ display: 'flex', alignItems: 'center', mt: 3, justifyContent: 'flex-start' }}>
                     <Tooltip 
-                      title="Hover for details. Click for full explanation." 
+                      title="Click for details." 
                       arrow 
                       placement="top"
                     >
