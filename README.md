@@ -24,59 +24,27 @@ A React application for urban planners to visualize and plan tree planting in ur
 
 ### Installation
 
-1. Clone the repository
-```
-git clone https://github.com/yourusername/smart-urban-ecosystem-planner.git
-cd smart-urban-ecosystem-planner
-```
-
-2. Install dependencies
+1. Install dependencies
 ```
 npm install
 ```
 
-3. Add your Mapbox token
-Open `src/components/Map.tsx` and replace the placeholder token:
-```javascript
-mapboxgl.accessToken = 'your-mapbox-token-here';
+2. Add your Mapbox token
+```
+Add token to an env as REACT_APP_MAPBOX_ACCESS_TOKEN
 ```
 
-4. Start the development server
+3. Start the development server
 ```
 npm start
 ```
 
-5. Open [http://localhost:3000](http://localhost:3000) to view the application in your browser
+4. Open [http://localhost:3000](http://localhost:3000) to view the application in your browser
 
 ## Usage
 
 1. Use the control panel to input the number of trees, budget, and timeline for your urban forestry project
 2. Toggle map layers to view heat map and planting zones
-3. View the calculated environmental outcomes based on your inputs
-4. Adjust inputs to see how different scenarios affect environmental outcomes
-
-## Project Structure
-
-- `src/components/` - React components
-  - `Map.tsx` - Interactive map component using Mapbox GL JS
-  - `ControlPanel.tsx` - User input controls
-  - `EnvironmentalOutcomes.tsx` - Display of calculated environmental impacts
-- `src/types/` - TypeScript type definitions
-- `src/data/` - Mock data and calculations
-
-## Future Enhancements
-
-- Integration with real environmental data APIs
-- User authentication and project saving
-- More detailed environmental analysis
-- Custom planting zone creation
-- Species recommendation based on location and environmental factors
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-- Based on the Smart Urban Ecosystem Planner project proposal
-- Uses mock data for demonstration purposes
+3. Input number of trees
+4. View the calculated environmental outcomes based on your inputs
+5. Adjust inputs to see how different scenarios affect environmental outcomes
